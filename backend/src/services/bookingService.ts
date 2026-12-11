@@ -29,11 +29,11 @@ export class BookingService {
 
       const now = new Date();
       const nowIso = now.toISOString();
-      if (new Date(event.dateTime).getTime() <= now.getTime()) {
-        throw new ValidationError(
-          'Cannot book tickets for a past or already started event'
-        );
-      }
+      this.assertEventHasNotStarted(
+        event.dateTime,
+        now,
+        'Cannot book tickets for a past or already started event'
+      );
 
       if (tickets > event.seatsAvailable) {
         throw new ValidationError(
@@ -114,9 +114,11 @@ export class BookingService {
 
       const now = new Date();
       const nowIso = now.toISOString();
-      if (new Date(event.dateTime).getTime() <= now.getTime()) {
-        throw new ValidationError('Cannot cancel a booking after the event has started');
-      }
+      this.assertEventHasNotStarted(
+        event.dateTime,
+        now,
+        'Cannot cancel a booking after the event has started'
+      );
 
       const cancelledBooking = this.bookingRepository.markCancelled(bookingId, nowIso);
       if (!cancelledBooking) {
@@ -134,5 +136,15 @@ export class BookingService {
 
       return { booking: cancelledBooking, event: updatedEvent };
     });
+  }
+
+  private assertEventHasNotStarted(
+    eventDateTime: string,
+    referenceNow: Date,
+    message: string
+  ): void {
+    if (new Date(eventDateTime).getTime() <= referenceNow.getTime()) {
+      throw new ValidationError(message);
+    }
   }
 }
