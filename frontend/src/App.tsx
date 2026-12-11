@@ -2,6 +2,7 @@ import React from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 
@@ -19,14 +20,6 @@ function PublicOnlyRoute({ children }: { children: React.ReactNode }) {
     return <Navigate to="/" replace />;
   }
   return <>{children}</>;
-}
-
-function PlaceholderDashboard() {
-  return (
-    <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <h1 className="font-display text-2xl font-bold text-white">Upcoming Events</h1>
-    </main>
-  );
 }
 
 export default function App() {
@@ -55,7 +48,7 @@ export default function App() {
             path="/"
             element={
               <ProtectedRoute>
-                <PlaceholderDashboard />
+                <DashboardPage />
               </ProtectedRoute>
             }
           />
