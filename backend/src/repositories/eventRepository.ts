@@ -46,6 +46,13 @@ export interface IEventRepository {
   findAll(): EventRecord[];
   search(criteria: EventSearchCriteria): EventRecord[];
   update(id: string, params: UpdateEventParams): EventRecord | null;
+  decrementSeatsIfAvailable(
+    id: string,
+    tickets: number,
+    nowIso: string,
+    updatedAt: string
+  ): EventRecord | null;
+  adjustSeats(id: string, delta: number, updatedAt: string): EventRecord | null;
   delete(id: string): boolean;
 }
 
@@ -227,6 +234,41 @@ export class SqliteEventRepository implements IEventRepository {
     );
 
     return next;
+  }
+
+  decrementSeatsIfAvailable(
+    id: string,
+    tickets: number,
+    nowIso: string,
+    updatedAt: string
+  ): EventRecord | null {
+    const result = this.db.connection
+      .prepare(
+        `UPDATE events
+         SET seats_available = seats_available - ?, updated_at = ?
+         WHERE id = ? AND seats_available >= ? AND date_time > ?`
+      )
+      .run(tickets, updatedAt, id, tickets, nowIso);
+
+    if (Number(result.changes) === 0) {
+      return null;
+    }
+    return this.findById(id);
+  }
+
+  adjustSeats(id: string, delta: number, updatedAt: string): EventRecord | null {
+    const result = this.db.connection
+      .prepare(
+        `UPDATE events
+         SET seats_available = seats_available + ?, updated_at = ?
+         WHERE id = ? AND seats_available + ? >= 0`
+      )
+      .run(delta, updatedAt, id, delta);
+
+    if (Number(result.changes) === 0) {
+      return null;
+    }
+    return this.findById(id);
   }
 
   delete(id: string): boolean {
