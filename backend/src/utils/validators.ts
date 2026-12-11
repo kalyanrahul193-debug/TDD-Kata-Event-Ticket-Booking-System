@@ -62,3 +62,11 @@ export function requireIsoDateTime(value: unknown, fieldName: string): string {
   }
   return parsed.toISOString();
 }
+
+export function extractRouteParam(value: string | string[] | undefined): string {
+  const raw = Array.isArray(value) ? value[0] : value;
+  if (!raw || !raw.trim()) {
+    throw new ValidationError('Route identifier parameter is required');
+  }
+  return raw.trim();
+}

@@ -1,5 +1,6 @@
 import { NextFunction, Request, Response } from 'express';
 import { EventService } from '../services/eventService';
+import { extractRouteParam } from '../utils/validators';
 
 export class EventController {
   constructor(private readonly eventService: EventService) {}
@@ -34,7 +35,7 @@ export class EventController {
 
   update = (req: Request, res: Response, next: NextFunction): void => {
     try {
-      const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+      const id = extractRouteParam(req.params.id);
       const event = this.eventService.updateEvent(id, req.body ?? {});
       res.status(200).json({ event });
     } catch (err) {
@@ -44,7 +45,7 @@ export class EventController {
 
   remove = (req: Request, res: Response, next: NextFunction): void => {
     try {
-      const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+      const id = extractRouteParam(req.params.id);
       this.eventService.deleteEvent(id);
       res.status(200).json({ message: 'Event deleted successfully', id });
     } catch (err) {
