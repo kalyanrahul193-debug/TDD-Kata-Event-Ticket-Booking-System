@@ -9,6 +9,7 @@ import {
   UnauthorizedError,
   ValidationError
 } from '../utils/errors';
+import { requireNonEmptyString, requireValidEmail } from '../utils/validators';
 
 export interface RegisterInput {
   name?: unknown;
@@ -34,7 +35,6 @@ export interface AuthServiceOptions {
   adminRegistrationSecret?: string;
 }
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const BCRYPT_SALT_ROUNDS = 10;
 
 export class AuthService {
@@ -44,16 +44,9 @@ export class AuthService {
   ) {}
 
   async register(input: RegisterInput): Promise<AuthResult> {
-    const name = typeof input.name === 'string' ? input.name.trim() : '';
-    const email = typeof input.email === 'string' ? input.email.trim().toLowerCase() : '';
+    const name = requireNonEmptyString(input.name, 'Name', 2);
+    const email = requireValidEmail(input.email);
     const password = typeof input.password === 'string' ? input.password : '';
-
-    if (name.length < 2) {
-      throw new ValidationError('Name must be at least 2 characters long');
-    }
-    if (!EMAIL_PATTERN.test(email)) {
-      throw new ValidationError('A valid email address is required');
-    }
     if (password.length < 6) {
       throw new ValidationError('Password must be at least 6 characters long');
     }
